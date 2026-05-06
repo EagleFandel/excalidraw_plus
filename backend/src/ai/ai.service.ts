@@ -107,6 +107,60 @@ export class AiService {
     return generatedResponse;
   }
 
+  async generateTextToDiagramScene(input: { userId: string; prompt: string }) {
+    this.assertEnabled();
+
+    const model =
+      this.configService.get<string>("AI_TEXT_TO_DIAGRAM_MODEL") ||
+      "gpt-4.1-mini";
+
+    const systemPrompt = [
+      "You are an expert diagram assistant that converts text descriptions into Excalidraw diagrams.",
+      "Return ONLY a valid JSON object with NO markdown code fences, NO explanation, and NO extra text.",
+      "The JSON must conform to the Excalidraw scene format with the following structure:",
+      '{ "type": "excalidraw", "version": 2, "source": "https://excalidraw.com", "elements": [...], "appState": { ... } }',
+      "",
+      "Requirements for elements:",
+      "- Use rectangle, ellipse, diamond, arrow, text, and line types.",
+      "- Assign unique ids (any string) and version numbers (start at 1).",
+      "- Set x, y, width, height for shapes.",
+      "- Use strokeColor, backgroundColor with valid hex codes.",
+      "- Connect related shapes with arrow elements (set startBinding/endBinding to element ids).",
+      "- Add text labels inside or near shapes.",
+      "- Keep the diagram clean, well-spaced, and logically organized.",
+      "",
+      "Requirements for appState:",
+      "- Include viewBackgroundColor (e.g., '#ffffff').",
+      "- Set zoom value to { value: 1 as a number }.",
+      "- Include minimal other fields to make it a valid scene.",
+      "",
+      "Important: the output must be parseable by JSON.parse() directly.",
+    ].join("\n");
+
+    const raw = await this.openAiProvider.completeText({
+      model,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: input.prompt },
+      ],
+    });
+
+    let scene: Record<string, unknown>;
+    try {
+      scene = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      throw new InvalidInputError("AI response was not valid JSON");
+    }
+
+    await this.auditService.log({
+      action: "AI_TEXT_TO_DIAGRAM_SCENE",
+      actorUserId: input.userId,
+      metadata: { model, promptLength: input.prompt.length },
+    });
+
+    return scene;
+  }
+
   private assertEnabled() {
     const enabled = Boolean(this.configService.get<boolean>("AI_ENABLED"));
     if (!enabled) {

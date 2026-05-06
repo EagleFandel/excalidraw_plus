@@ -18,6 +18,7 @@ import type { AuthUserContext } from "../common/decorators/auth-user.decorator";
 import type { AiRateLimitService } from "./ai-rate-limit.service";
 import type { AiService } from "./ai.service";
 import type { DiagramToCodeDto } from "./dto/diagram-to-code.dto";
+import type { GenerateTextToDiagramDto } from "./dto/generate-text-to-diagram.dto";
 import type { TextToDiagramDto } from "./dto/text-to-diagram.dto";
 
 import type { Response } from "express";
@@ -124,6 +125,26 @@ export class AiController {
       );
       response.end();
     }
+  }
+
+  @Post("text-to-diagram/generate")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Generate Excalidraw scene from text description" })
+  @ApiResponse({ status: 200, description: "Generated Excalidraw scene JSON" })
+  async generateTextToDiagramScene(
+    @AuthUser() authUser: AuthUserContext,
+    @Req() request: RequestLike,
+    @Body() input: GenerateTextToDiagramDto,
+  ) {
+    this.aiRateLimitService.enforce({
+      userId: authUser.userId,
+      ip: this.resolveIp(request),
+    });
+
+    return this.aiService.generateTextToDiagramScene({
+      userId: authUser.userId,
+      prompt: input.prompt,
+    });
   }
 
   private chunkText(value: string, chunkSize = 256) {

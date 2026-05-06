@@ -34,6 +34,8 @@ interface ImportMetaEnv {
 
   VITE_APP_GIT_SHA: string;
 
+  VITE_APP_AI_TEXT_TO_DIAGRAM: string;
+
   MODE: string;
 
   DEV: string;

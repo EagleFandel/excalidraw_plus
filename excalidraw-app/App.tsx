@@ -457,6 +457,9 @@ const ExcalidrawWrapper = () => {
 
   const [langCode, setLangCode] = useAppLangCode();
 
+  const aiTextToDiagramEnabled =
+    import.meta.env.VITE_APP_AI_TEXT_TO_DIAGRAM === "on";
+
   const editorInterface = useEditorInterface();
 
   // initial state
@@ -2198,6 +2201,7 @@ const ExcalidrawWrapper = () => {
         handleKeyboardGlobally={true}
         autoFocus={true}
         theme={editorTheme}
+        aiEnabled={aiTextToDiagramEnabled}
         renderTopRightUI={(isMobile) => {
           if (isMobile || !collabAPI || isCollabDisabled) {
             return null;
@@ -2255,7 +2259,7 @@ const ExcalidrawWrapper = () => {
           onChange={() => excalidrawAPI?.refresh()}
           isSignedIn={isAuthenticated}
         />
-        {excalidrawAPI && (
+        {excalidrawAPI && aiTextToDiagramEnabled && (
           <AIComponents
             excalidrawAPI={excalidrawAPI}
             onAuthRequired={() => openAuthFlow("signin")}

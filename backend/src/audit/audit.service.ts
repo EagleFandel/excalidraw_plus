@@ -14,7 +14,8 @@ type AuditAction =
   | "COLLAB_SCENE_SAVE"
   | "COLLAB_ASSET_SAVE"
   | "AI_DIAGRAM_TO_CODE"
-  | "AI_TEXT_TO_DIAGRAM";
+  | "AI_TEXT_TO_DIAGRAM"
+  | "AI_TEXT_TO_DIAGRAM_SCENE";
 
 @Injectable()
 export class AuditService {
